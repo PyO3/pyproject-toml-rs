@@ -66,6 +66,11 @@ pub struct Project {
     ///
     /// From the provisional PEP 639
     pub license_files: Option<Vec<String>>,
+    /// Import names provided exclusively by this distribution (PEP 794).
+    /// An explicitly empty list declares that the distribution provides no import names.
+    pub import_names: Option<Vec<String>>,
+    /// Import namespaces shared with other distributions (PEP 794).
+    pub import_namespaces: Option<Vec<String>>,
     /// The people or organizations considered to be the "authors" of the project
     pub authors: Option<Vec<Contact>>,
     /// Similar to "authors" in that its exact meaning is open to interpretation
@@ -103,6 +108,8 @@ impl Project {
             requires_python: None,
             license: None,
             license_files: None,
+            import_names: None,
+            import_namespaces: None,
             authors: None,
             maintainers: None,
             keywords: None,
@@ -380,6 +387,21 @@ tomatoes = "spam:main_tomatoes""#;
             project.gui_scripts.as_ref().unwrap()["spam-gui"],
             "spam:main_gui"
         );
+    }
+
+    #[test]
+    fn test_import_name_metadata_roundtrip() {
+        for fields in [
+            "",
+            "import-names = []",
+            r#"import-names = ["acme.widgets", "_widgets ; private"]
+import-namespaces = ["acme"]"#,
+        ] {
+            let source = format!("[project]\nname = 'widgets'\n{fields}");
+            let parsed = PyProjectToml::new(&source).unwrap();
+            let serialized = toml::Value::try_from(parsed).unwrap();
+            assert_eq!(serialized, toml::from_str::<toml::Value>(&source).unwrap());
+        }
     }
 
     #[test]

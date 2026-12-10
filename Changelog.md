@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+* Preserve the PEP 794 `import-names` and `import-namespaces` project fields.
+
 ## 0.13.7
 
 * Normalize extra names in optional dependencies
